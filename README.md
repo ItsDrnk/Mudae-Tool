@@ -1,116 +1,66 @@
-[README.md](https://github.com/user-attachments/files/29435015/README.md)
-# 🎴 Mudae Toolkit
+# Mudae Toolkit
 
-A single-file browser tool for managing your [Mudae](https://mudae.net) harem. No install, no account, no server —
+A local-first, static browser workspace for planning Mudae collection changes. This is the review build of the toolkit, based on the repository's existing implementation. It does not authenticate to Discord, send messages, or change your Mudae account.
 
----
+## Try it locally
 
-## ✨ Features
+1. Download the review branch as a ZIP and extract **all** files together.
+2. Open `index.html` in a modern browser, or run `node serve.cjs` (Node.js 20+) and open `http://127.0.0.1:4173/`. No npm install/build required.
+3. Export your current profiles from the old site before testing. A local file or localhost has a different browser storage origin than GitHub Pages; use Backups & data → Import All to test a copy.
+4. Paste `$mmsaty+ri-c+x+ko` (preferred) or `$mmasi-` output into Sorter. Review the recognized/skipped lines and choose Replace or Add New Only.
 
-### 🗂 Sorter
-Visualise and reorder your harem as draggable tiles.
+## Workspaces
 
-- Paste your `$mmasi-` or `$mmsaty+ri-c+x+ko` (recommended) output to load all characters at once
-- Drag tiles to arrange them in any order, then generate a `$sortmarry` command to sync that order to Mudae
-- Create named colour-coded **visual groups** (e.g. by series or priority) — right-click any tile to assign it
-- Pick a specific image for each character via the 🖼 gallery button, then batch-generate `$ci` commands to set them all in Discord
-- Undo / redo support, image cache, and a **Snapshot** button to save a PNG of your full grid
+| Tool | What it does |
+| --- | --- |
+| **Sorter** | Shared character pool, tile sizing, drag/block reorder, touch/keyboard selection and move controls, visual groups, image index selection, undo/redo, `$sortmarry` and `$ci` previews, PNG snapshots and scrolling animated GIF banners. |
+| **Noter** | Group by series, note, color, keys, kakera, gender, roulette or owner. Filter, include/exclude, sort groups, assign ranks, bulk or individual note/color edits, owner compass stats, PNG snapshot and `$n` / `$ec` commands. |
+| **Wishlist** | Import `$wishlist` / `$wl`; reorder, add by searching or manual name, star, mark owned, set sphere boost, calculate neighbor boosts, preview add/remove/star/unstar/reposition commands, and force an explicit `$wishi` position/reference. |
+| **Colors** | Import `$mmysi-c-` output. Sample six Vibrant palette modes; manually override failed or unwanted samples and copy `$ec` commands. |
+| **Cropper** | Load a URL or image file, reposition with pointer, buttons or arrow keys, export static PNG or animated GIF at 225 × 350. |
+| **Commands / $oc** | Search original command/flag reference; use the five-click, 5×5 treasure-location solver with keyboard-friendly cells. |
 
-### 📝 Noter
-A card-based view of every character with note and colour management.
+Quick notes and profile controls are available throughout the application.
 
-- Group characters by series, note, colour, keys, kakera, gender, roulette type, or owner
-- Click any character card to assign or edit a `$n` note or `$ec` colour
-- Filter by kakera range, key count, owner, gender, and roulette type
-- Generate all your `$n` or `$ec` commands in one click, copy them one at a time in sequence
-- Ranking mode lets you drag-set a priority number within each group
-- Export a PNG snapshot of the full noter view
+## Your data
 
-### 💞 Wishlist
-Import and manage your wishlist from `$wishlist` / `$wl` output.
+- Storage uses the existing `mudaeToolkit_v1` localStorage key and original profile/all-profile JSON shape. Unknown fields and the older `mudae-autosave` and gallery cache keys are retained. The first successful save attempts to preserve the original raw profile data at `mudaeToolkit_v1_pre_overhaul`, also exportable from Backups & data.
+- Invalid backups are rejected, and corrupted local storage enters a read/export-only recovery mode for the original storage. Work in memory can still be exported. Browser quota/storage errors are visible.
+- Restore imports profiles as additional copies rather than replacing all existing profiles. Delete confirms and downloads a recovery copy. A per-profile in-memory undo/redo history covers the latest 30 saved edits, including collection imports, order, notes, colors, filters, wishlist and visual groups. Export backups for durable recovery.
+- Import All is compatible with previous JSON exports. Single-profile imports accept the previous wrapper or loose profile format. Legacy single-profile autosave migration retains the original fields. Importing on a different origin does not read your old site's storage automatically.
+- Generating or copying wishlist steps **never** claims Discord is synced. After manually executing and checking all steps, choose **Mark current list synced**. After manually clearing the Discord wishlist, choose **Confirm Discord wishlist is empty** if it actually is.
 
-- ⭐ marks star-wished characters, ✅ marks ones you already own
-- Reorder entries by dragging, generate `$wish` commands in the right order
-- Search and add characters directly from within the tool
-- **Download AHK Script** — generates an AutoHotkey v2 script that types and sends every command into Discord automatically, 3 seconds apart
+## Command previews
 
-### 🎨 Colors
-Auto-extract colours from character images and apply them in bulk.
+Use command previews manually. The original repository's `$sortmarry name$name$`, `$ci name $index`, `$n names $ note`, and `$ec names $ #hex` conventions are preserved. Wishlist diff steps follow the original `$wishremove`, `$swr`, `$wish`, `$sw`, `$wishi position $ name` order.
 
-- Paste `$mmysi-c-` output; the tool fetches each image and samples its dominant colour
-- Six palette modes: Vibrant, Muted, DarkVibrant, DarkMuted, LightVibrant, LightMuted
-- Override any colour with a manual picker before generating commands
-- **Download AHK Script** — generates an AutoHotkey v2 script that types and sends every `$ec` command into Discord automatically, 2 seconds apart
+Most multi-name batches are limited to 1,900 characters. For a long `$sortmarry`, the app warns rather than guessing whether multiple partial sort commands are safe. AHK exports use AutoHotkey v2 as **manual clipboard queues**: Ctrl+Alt+N copies the next command, Ctrl+Alt+Q exits. No focus changes, keyboard typing, Enter, or Discord sending. This is an intentional safety change from the old scripts.
 
-### ✂️ Cropper
-Crop images and animated GIFs to Mudae's required **225×350px** (9:14) format.
+## Image requests and optional proxy
 
-- Load by URL or drag-and-drop file upload (supports static images and GIFs)
-- Drag the crop box to reposition; live 225×350 preview updates in real time
-- GIF output uses **median-cut colour quantisation + Floyd-Steinberg dithering** for smooth, low-banding results
-- After downloading, upload to [Imgur](https://imgur.com) or [imgchest](https://imgchest.com), then use `$ai CharName $ <link>` in Discord
+Character image URLs and searches can make ordinary requests to their destination hosts. Profile JSON, notes, and command lists stay local. The existing pinned CDN scripts (html2canvas, Vibrant.js, gifuct-js, omggif) are required for the corresponding advanced image workflows; if unavailable, those features may fail gracefully rather than corrupt the collection.
 
----
+Some hosts reject canvas/CORS access. For Mudae URLs only, you can run the optional Python 3 helper in a separate terminal:
 
-## 🚀 Getting Started
+```sh
+python mudae_proxy.py
+```
 
-1. Either download, clone this repo or go to the site on the right side of this page
-- ↓ IF downloaded ↓
-2. Open `index.html` in any modern browser — nothing else needed
-- Then
-3. Create a profile for your account (top bar → **+ New**)
-4. Go to the **Sorter** tab, paste your `$mmasi-` output, and click **Replace All Characters**
+The proxy binds only to loopback, permits HTTPS Mudae character/upload URLs, validates redirects, limits response sizes, and does not log character URLs. It does not relay arbitrary destinations. Public third-party proxy fallbacks are removed. Some browsers may block HTTPS-to-localhost requests; use manual image selection or download an image and open it in Cropper instead. Gallery `$ci` requires the true image number; if the site fails to disclose it, enter it explicitly.
 
-> **Tip:** Use `$mmsaty+ri-c+x+ko` instead of `$mmasi-` to also load kakera values, key counts, colour tags, owner names, and roulette info.
+## Development and tests
 
----
+```sh
+node --test tests/*.test.cjs
+node serve.cjs
+```
 
-## 💾 Profiles & Data
+No dependencies are required for the Node tests. `src/core.js` contains pure data validation/migration, command batching and AHK queue helpers. Feature modules contain the existing domain algorithms and UI. `src/enhancements.js` is the workspace controller wiring validation, history, imports, local storage, trusted image lookups, accessibility, and user feedback. `src/base.css` retains feature-specific rules; `src/workspace.css` provides the responsive visual system. The scripts use classic browser loading deliberately to preserve local-file compatibility.
 
-All data is saved to your **browser's localStorage** automatically — nothing is sent anywhere.
+See [AUDIT.md](AUDIT.md) for findings, limitations, and the manual release checklist.
 
-- Create multiple profiles
-- **Export Profile** saves a `.json` file you can back up or share
-- **Import Profile** restores from that file on any device
-- **Export All / Import All** backs up every profile at once
+## Deployment after review
 
----
+All files can be served directly by GitHub Pages. No build output is required. Keep the HTML and `src/` paths together. Test the review branch locally and export real profile backups **before** merging. When maintainers have approved the changes, merge the review branch and let the existing Pages configuration publish the repository root as usual. The Python helper and Node development server are optional local tools, not deployed backend services.
 
-## 🤖 AutoHotkey Setup
-
-The AHK script requires **AutoHotkey v2** (free):
-
-👉 [autohotkey.com/download](https://www.autohotkey.com/download)
-
-Once installed, run the downloaded `.ahk` file with Discord open and focused. It will type and send each `$ec` command automatically. Move your mouse or press any key to stop it early.
-
----
-
-## 🛠 Technical Notes
-
-- Pure vanilla HTML/JS — no framework, no build step
-- All processing (GIF decoding, colour sampling, image cropping) happens client-side
-- GIF encoding uses [omggif](https://github.com/deanm/omggif) with a custom median-cut + Floyd-Steinberg pipeline
-- Colour extraction uses [Vibrant.js](https://github.com/jariz/vibrant.js)
-- Image-to-canvas via [html2canvas](https://html2canvas.hertzen.com)
-- CORS proxy (`mudae_proxy.py`) is included if you want to load Mudae URLs directly — run it locally with `python mudae_proxy.py`
-
----
-
-## 📋 Useful Mudae Commands
-
-| Command | What it gives you |
-|---|---|
-| `$mmasi-` | Basic harem list (name, series, image) |
-| `$mmsaty+ri-c+x+ko` | Full harem data (kakera, keys, colour, owner, roulette) |
-| `$mmysi-c-` | Images for colour extraction |
-| `$wishlist` / `$wl` | Your current wishlist |
-| `$sortmarry <list>` | Reorders your harem to match a name list |
-| `$ci <name> $ <index>` | Sets a character's displayed image |
-| `$n <name> $ <note>` | Sets a note on a character |
-| `$ec <name> $ <#hex>` | Sets the embed colour for a character |
-| `$ai <name> $ <url>` | Adds a custom image to a character |
-
----
-
-*made for fun — some parts may be broken*
+Original toolkit and Noter concept credit are retained from the existing project.

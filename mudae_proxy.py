@@ -1,44 +1,75 @@
 #!/usr/bin/env python3
-"""Simple CORS proxy for mudae.net — run with: python mudae_proxy.py"""
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import urllib.request
+"""Optional loopback-only relay for Mudae pages/images, no arbitrary hosts."""
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlsplit
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.error import HTTPError
+
+LIMIT = 30 * 1024 * 1024
+ALLOWED_HOSTS = {"mudae.net", "www.mudae.net"}
+
+def valid_target(url):
+    try:
+        parsed = urlsplit(url)
+        return (parsed.scheme == "https" and parsed.hostname in ALLOWED_HOSTS
+                and parsed.port in (None, 443) and parsed.username is None
+                and parsed.password is None and parsed.path.startswith(("/uploads/", "/character/")))
+    except ValueError:
+        return False
+
+class RestrictedRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not valid_target(newurl):
+            raise HTTPError(newurl, 403, "Redirect destination not allowed", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 class ProxyHandler(BaseHTTPRequestHandler):
+    def cors(self):
+        origin = self.headers.get("Origin", "")
+        if origin in {"https://itsdrnk.github.io", "null", "http://localhost:4173", "http://127.0.0.1:4173"}:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+
     def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', '*')
+        self.send_response(204)
+        self.cors()
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.end_headers()
 
     def do_GET(self):
-        # Strip leading slash to get the target URL
-        target = self.path.lstrip('/')
-        if not target.startswith('http'):
-            self.send_error(400, 'Pass a full URL as the path')
+        target = self.path.lstrip("/")
+        if not valid_target(target):
+            self.send_error(400, "Only HTTPS Mudae character and upload URLs are supported")
             return
         try:
-            req = urllib.request.Request(target, headers={
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                'Accept-Language': 'en-US,en;q=0.5',
-            })
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = resp.read()
+            req = Request(target, headers={"User-Agent": "MudaeToolkitLocalProxy/2.0", "Accept": "text/html,image/*"})
+            with build_opener(RestrictedRedirect()).open(req, timeout=10) as response:
+                if not valid_target(response.geturl()):
+                    raise ValueError("Unapproved redirect")
+                content_type = response.headers.get_content_type()
+                if content_type != "text/html" and not content_type.startswith("image/"):
+                    raise ValueError("Unsupported content type")
+                data = response.read(LIMIT + 1)
+                if len(data) > LIMIT:
+                    raise ValueError("Response exceeds 30 MB")
             self.send_response(200)
-            self.send_header('Content-Type', resp.headers.get('Content-Type', 'text/html'))
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self.cors()
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
-        except Exception as e:
-            self.send_error(502, str(e))
+        except Exception:
+            self.send_response(502)
+            self.cors()
+            self.end_headers()
+            self.wfile.write(b"Mudae request failed. Try the official page or a local image file.")
 
     def log_message(self, fmt, *args):
-        print(f"[proxy] {fmt % args}")
+        pass
 
-if __name__ == '__main__':
-    server = HTTPServer(('localhost', 8000), ProxyHandler)
-    print("Mudae proxy running at http://localhost:8000")
-    print("Usage: fetch('http://localhost:8000/https://mudae.net/character/...')")
-    print("Press Ctrl+C to stop.")
-    server.serve_forever()
+if __name__ == "__main__":
+    print("Mudae local proxy at http://localhost:8000 (Mudae host only)")
+    ThreadingHTTPServer(("127.0.0.1", 8000), ProxyHandler).serve_forever()
