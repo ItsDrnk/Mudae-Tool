@@ -13,7 +13,7 @@
   };
   const defaults = () => ({
     characters: [], wishlist: [], wishlistBaseline: [], quickNotes: ['⭐','✨','💕','uft','#fefefe','#000000'],
-    selectedImages: {}, groups: [], ui: {grouping:'series',sortMethod:'count',rankingEnabled:false,showDeselected:true,showDisabledIcon:true,preferredColumns:3,fitToScreen:false,tileSize:140}, preFilterCharacterStates:null
+    selectedImages: {}, groups: [], ui: {grouping:'series',sortMethod:'count',rankingEnabled:false,showDeselected:true,showDisabledIcon:true,preferredColumns:3,fitToScreen:false,tileSize:180}, preFilterCharacterStates:null
   });
   function normalizeData(input) {
     if (!record(input)) throw Error('Profile data must be an object.');

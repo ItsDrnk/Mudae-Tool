@@ -28,52 +28,57 @@
 <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js"></script>
 <link rel="stylesheet" href="src/base.css">
 <link rel="stylesheet" href="src/workspace.css">
+<link rel="stylesheet" href="src/studio.css">
 </head>
 <body>
 
 <!-- ===================== TOP BAR ===================== -->
 <a class="skip-link" href="#main-content">Skip to workspace</a>
-<header class="topbar">
-  <span class="topbar-brand"><span class="brand-mark">M</span> Mudae Toolkit</span>
-  <select aria-label="Active profile" id="profileSelect" class="profile-select" onchange="switchProfile(this.value)"></select>
+<header class="topbar studio-topbar"><a href="#main-content" class="topbar-brand"><span class="brand-mark"><span>M</span></span><span>Mudae<span class="brand-sub">Toolkit</span></span></a><div class="studio-top-divider"></div><div class="studio-profile"><label for="profileSelect">Current profile</label><select aria-label="Active profile" id="profileSelect" class="profile-select" onchange="switchProfile(this.value)"></select></div><details class="profile-menu"><summary class="studio-menu-trigger">Manage profile <span aria-hidden="true">⌄</span></summary><div class="topbar-right">
+    <span class="studio-menu-heading">Profile <span id="profileNameTag"></span></span><div class="studio-profile-actions">
   <button onclick="openNewProfileModal()" title="Create a new profile">+ New</button>
   <button onclick="openRenameProfileModal()" title="Rename current profile">✏️ Rename</button>
   <button onclick="duplicateProfile()" title="Duplicate current profile">⧉ Duplicate</button>
   <button class="danger" onclick="confirmDeleteProfile()" title="Delete current profile">🗑 Delete</button>
-  <div class="topbar-spacer"></div>
-  <details class="profile-menu"><summary>Backups &amp; data</summary><div class="topbar-right">
-    <span id="profileNameTag"></span>
+  </div><span class="studio-menu-heading">Backup &amp; recovery</span>
     <button onclick="exportProfile()" title="Save this profile to a JSON file">💾 Export Profile</button>
     <button onclick="document.getElementById('importProfileInput').click()" title="Load a profile from a JSON file">📂 Import Profile</button>
     <button onclick="exportAllProfiles()" title="Back up every profile at once">📦 Export All</button>
     <button onclick="document.getElementById('importAllInput').click()" title="Restore every profile from a backup">📦 Import All</button>
     <input type="file" id="importProfileInput" accept=".json" style="display:none" onchange="importProfile(event)">
     <input type="file" id="importAllInput" accept=".json" style="display:none" onchange="importAllProfiles(event)">
-  </div></details>
-</header>
+  </div></details><div class="topbar-spacer"></div><button type="button" class="studio-search-shortcut" onclick="focusStudioSearch()"><span aria-hidden="true">⌕</span> Find character <kbd>Ctrl K</kbd></button><div class="local-badge" id="storageStatus" role="status">Local workspace</div></header>
 
 <!-- ===================== TABS ===================== -->
-<nav class="tabs" aria-label="Tools">
-  <button type="button" class="tab active" data-tab="sorter" onclick="switchTab('sorter')">🗂 Sorter</button>
-  <button type="button" class="tab" data-tab="noter" onclick="switchTab('noter')">📝 Noter</button>
-  <button type="button" class="tab" data-tab="wishlist" onclick="switchTab('wishlist')">💞 Wishlist</button>
-  <button type="button" class="tab" data-tab="colors" onclick="switchTab('colors')">🎨 Colors</button>
-  <button type="button" class="tab" data-tab="cropper" onclick="switchTab('cropper')">✂️ Cropper</button>
-  <button type="button" class="tab" data-tab="commands" onclick="switchTab('commands')">📖 Commands</button>
-  <button type="button" class="tab" data-tab="ocsolver" onclick="switchTab('ocsolver')">🔮 $oc Solver</button>
-</nav>
+<nav class="tabs studio-rail" aria-label="Tools"><div class="studio-nav-label">Library</div><button type="button" class="tab active" data-tab="sorter" onclick="switchTab('sorter')"><span class="studio-nav-icon" aria-hidden="true">▦</span><span>Collection</span></button><button type="button" class="tab" data-tab="noter" onclick="switchTab('noter')"><span class="studio-nav-icon" aria-hidden="true">✎</span><span>Notes</span></button><button type="button" class="tab" data-tab="wishlist" onclick="switchTab('wishlist')"><span class="studio-nav-icon" aria-hidden="true">♡</span><span>Wishlist</span></button><div class="studio-nav-label">Creative tools</div><button type="button" class="tab" data-tab="colors" onclick="switchTab('colors')"><span class="studio-nav-icon" aria-hidden="true">◒</span><span>Color studio</span></button><button type="button" class="tab" data-tab="cropper" onclick="switchTab('cropper')"><span class="studio-nav-icon" aria-hidden="true">◫</span><span>Cropper</span></button><div class="studio-nav-label">Reference</div><button type="button" class="tab" data-tab="commands" onclick="switchTab('commands')"><span class="studio-nav-icon" aria-hidden="true">⌘</span><span>Commands</span></button><button type="button" class="tab" data-tab="ocsolver" onclick="switchTab('ocsolver')"><span class="studio-nav-icon" aria-hidden="true">◇</span><span>$oc Solver</span></button><div class="studio-rail-footer"><span class="studio-dot"></span><span>Local-first workspace</span></div></nav>
 
 <!-- ===================== TOAST ===================== -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <main id="main-content">
-<div id="workspaceOverview" class="workspace-overview"><div><p class="eyebrow">MUDAE WORKSPACE</p><h1 id="workspaceTitle">Sorter</h1><p id="workspaceDescription">Import and arrange your collection. Commands are previews, copied by you.</p></div><div class="local-badge" id="storageStatus" role="status">Local workspace</div></div>
+<div id="workspaceOverview" class="workspace-overview"><div class="studio-heading"><h1 id="workspaceTitle">Collection</h1><p id="workspaceDescription">Arrange your characters, choose images, and prepare Mudae commands.</p></div><div class="studio-workspace-actions" id="studioWorkspaceActions"><div id="studioHistory" class="studio-history"></div><div id="studioSorterActions" class="studio-primary-actions"><button type="button" onclick="openStudioPanel('sorterImportHeader')" class="studio-secondary">Import collection</button><button type="button" class="btn-primary" onclick="generateStudioPreview()">Generate commands <span aria-hidden="true">↗</span></button></div></div></div>
 <div id="storageRecovery" class="notice" hidden></div>
 
 <!-- ===================== SORTER TAB ===================== -->
-<div class="page active" id="page-sorter">
+<div class="page active" id="page-sorter"><div class="studio-stats" aria-label="Collection overview"><div class="studio-stat"><span>Characters</span><strong id="studioTotal">0</strong></div><div class="studio-stat"><span>Series</span><strong id="studioSeries">0</strong></div><div class="studio-stat"><span>Visual groups</span><strong id="studioGroups">0</strong></div><div class="studio-stat"><span>Image selections</span><strong id="studioImages">0</strong></div></div><div class="studio-sorter-layout"><section class="studio-library" aria-label="Character library"><div class="collection-bar"><div><h2>Character library</h2><span id="collectionCount" class="count"></span></div><div class="collection-actions"><button onclick="createVisualGroup()">+ Visual group</button><button onclick="assignSelectedGroup()">Assign selected to group</button></div></div><div class="studio-collection-tools">
+    <button class="btn-danger" onclick="clearGalleryCache()">🗑 Clear Image Cache</button>
+    <button onclick="snapshotGrid('sorter')" title="Save a PNG image of your sorter tiles">📸 Snapshot Sorter</button>
+    <button onclick="openBannerModal()" title="Generate an animated scrolling banner GIF of your characters">🎬 Animated Banner</button>
+    <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+      <label for="tileSizeSlider" style="font-size:0.85em; color:var(--text-dim); white-space:nowrap;">Tile Size</label>
+      <input type="range" id="tileSizeSlider" min="80" max="260" step="10" value="140" oninput="setTileSize(this.value)" style="width:140px;">
+      <span id="tileSizeLabel" style="font-size:0.85em; color:var(--text-faint); min-width:38px;">140px</span>
+    </div>
+  </div>
 
-  <div class="collapsible-header" onclick="toggleCollapsible(this)">
-    <span>▶ Load / Add Characters</span>
+  <div class="studio-filterbar"><label class="studio-search"><span aria-hidden="true">⌕</span><input type="search" id="studioSearch" aria-label="Find characters by name, series, or note" placeholder="Search characters, series, notes…"></label><select id="studioSeriesFilter" aria-label="Filter by series"><option value="">All series</option></select><select id="studioGroupFilter" aria-label="Filter by visual group"><option value="">All groups</option><option value="ungrouped">Ungrouped</option></select><button type="button" onclick="selectStudioVisible()" id="studioSelectVisible">Select visible</button><div class="studio-view-switch" role="group" aria-label="Collection view"><button id="studioGallery" type="button" onclick="setStudioView('gallery')" aria-pressed="true">Gallery</button><button id="studioList" type="button" onclick="setStudioView('list')" aria-pressed="false">List</button></div></div><div id="studioSearchStatus" class="studio-search-status" aria-live="polite"></div><div class="selection-toolbar" id="selectionToolbar" style="display:none;">
+    <span id="selectionCount"></span>
+    <span style="opacity:0.75; font-size:0.85em;">Drag any selected tile to move the group together</span>
+    <button onclick="moveSelected(-1)">Move selected earlier</button><button onclick="moveSelected(1)">Move selected later</button><button onclick="assignSelectedGroup()">Assign group</button><button class="btn-danger" onclick="removeSelectedTiles()">🗑 Remove Selected</button>
+    <button class="btn-secondary" onclick="clearTileSelection()">✕ Clear Selection</button>
+  </div>
+  <div id="sorterEmpty" class="empty-state studio-empty" hidden><div class="studio-empty-art" aria-hidden="true"><span></span><span></span><span></span></div><h3>Your collection starts here</h3><p>Import your Mudae character list to build a gallery you can arrange, annotate and customize.</p><button type="button" class="btn-primary" onclick="openStudioPanel('sorterImportHeader')">Import characters</button></div><div class="grid" id="sorterGrid" style="display:flex; flex-wrap:wrap; gap:12px; align-content:flex-start;"></div>
+<div id="studioNoMatches" class="studio-empty empty-state" hidden><h3>No characters match</h3><p>Clear your search, series or group filter to see more.</p><button onclick="clearStudioFilters()">Clear filters</button></div></section><aside class="studio-inspector" aria-label="Import and command previews"><div class="studio-inspector-heading"><div><h2>Command workspace</h2><p>Review and copy commands manually.</p></div></div><div id="sorterImportHeader" class="collapsible-header expanded" onclick="toggleCollapsible(this)">
+    <span>Import characters</span>
     <span class="info-icon">i<span class="tooltip">Paste the output of <span class="cmd-chip">$mmasi-</span> (or <span class="cmd-chip">$mmsaty+ri-c+x+ko</span> for full data). This is the same input used by the Noter tab — it fills both at once.</span></span>
   </div>
   <div class="collapsible-content expanded" style="display:block;">
@@ -85,8 +90,8 @@
     </div>
   </div>
 
-  <div class="collapsible-header" onclick="toggleCollapsible(this)">
-    <span>▶ $sortmarry Command</span>
+  <div id="sorterCommandHeader" class="collapsible-header" onclick="toggleCollapsible(this)">
+    <span>Sort command</span>
     <span class="info-icon">i<span class="tooltip">Drag tiles below into your preferred order, then generate <span class="cmd-chip">$sortmarry</span> to reorder your harem in Mudae to match. Click a tile to select it, Ctrl/Cmd-click or Shift-click to select more, then drag any selected tile to move the whole group together.</span></span>
   </div>
   <div class="collapsible-content">
@@ -95,8 +100,8 @@
     <textarea id="sortOutput" rows="4" readonly style="margin-top:10px;"></textarea>
   </div>
 
-  <div class="collapsible-header" onclick="toggleCollapsible(this)">
-    <span>▶ $ci Image Commands</span>
+  <div id="sorterImageHeader" class="collapsible-header" onclick="toggleCollapsible(this)">
+    <span>Image command queue</span>
     <span class="info-icon">i<span class="tooltip">For each character where you picked a specific image (via the 🖼 gallery button on a tile), this builds the <span class="cmd-chip">$ci</span> command to set that image in Mudae. Click each button in order, pasting into Discord between clicks.</span></span>
   </div>
   <div class="collapsible-content">
@@ -115,29 +120,7 @@
     </div>
   </div>
 
-  <hr style="margin:20px 0; border-color:var(--border);">
-
-  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center;">
-    <button onclick="undoGrid()">↶ Undo (Ctrl+Z)</button>
-    <button onclick="redoGrid()">↷ Redo (Ctrl+Shift+Z)</button>
-    <button class="btn-danger" onclick="clearGalleryCache()">🗑 Clear Image Cache</button>
-    <button onclick="snapshotGrid('sorter')" title="Save a PNG image of your sorter tiles">📸 Snapshot Sorter</button>
-    <button onclick="openBannerModal()" title="Generate an animated scrolling banner GIF of your characters">🎬 Animated Banner</button>
-    <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
-      <label for="tileSizeSlider" style="font-size:0.85em; color:var(--text-dim); white-space:nowrap;">Tile Size</label>
-      <input type="range" id="tileSizeSlider" min="80" max="260" step="10" value="140" oninput="setTileSize(this.value)" style="width:140px;">
-      <span id="tileSizeLabel" style="font-size:0.85em; color:var(--text-faint); min-width:38px;">140px</span>
-    </div>
-  </div>
-
-  <div class="selection-toolbar" id="selectionToolbar" style="display:none;">
-    <span id="selectionCount"></span>
-    <span style="opacity:0.75; font-size:0.85em;">Drag any selected tile to move the group together</span>
-    <button onclick="moveSelected(-1)">Move selected earlier</button><button onclick="moveSelected(1)">Move selected later</button><button onclick="assignSelectedGroup()">Assign group</button><button class="btn-danger" onclick="removeSelectedTiles()">🗑 Remove Selected</button>
-    <button class="btn-secondary" onclick="clearTileSelection()">✕ Clear Selection</button>
-  </div>
-  <div class="collection-bar"><h2>Collection <span id="collectionCount" class="count"></span></h2><div class="collection-actions"><button onclick="createVisualGroup()">+ Visual group</button><button onclick="assignSelectedGroup()">Assign selected to group</button></div></div><div id="sorterEmpty" class="empty-state" hidden><h3>Start with your harem</h3><p>Paste your Mudae list above. Sorter and Noter share the same collection. You can then select, reorder, group, and preview commands without affecting Discord.</p></div><div class="grid" id="sorterGrid" style="display:flex; flex-wrap:wrap; gap:12px; align-content:flex-start;"></div>
-</div>
+  </aside></div></div>
 
 <!-- ===================== NOTER TAB ===================== -->
 <div class="page" id="page-noter">
@@ -637,6 +620,7 @@
 <script src="src/banner.js"></script>
 <script src="src/solver.js"></script>
 <script src="src/enhancements.js"></script>
+<script src="src/studio.js"></script>
 </body>
 </html>
 

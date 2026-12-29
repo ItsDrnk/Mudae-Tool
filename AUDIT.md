@@ -52,3 +52,9 @@
 - Teal clue classification in the original $oc code is explicitly unconfirmed; solver recommendations are heuristic, not guaranteed.
 - AHK behavior and restore-as-copy are intentional deviations from the original automatic-send and replace-all behavior. Visual groups are stored additively; older builds won't display them. The app remains browser-local, not a Discord client.
 - No deployment, merge or main-branch update is part of this review.
+
+## Studio visual iteration
+
+A second review commit adds a distinct art-first dark workspace inspired by the supplied angular gallery and split-image character detail references. It preserves the audited feature modules, uses the existing local profile as the single source of truth, and does not add a new image service or expose Discord data. Filters are view-only; explicit reorder controls remain available. Details are drafts until saved. A per-profile gallery/list preference is additive; no new migration or storage key is required.
+
+Automated results: 20 tests pass, including Studio search/filter/selection, per-profile view preferences and the edit/discard/save/undo detail workflow. These are Node and minimal-DOM tests, not actual layout/accessibility certification. A direct isolated Chrome headless preview exited before producing a screenshot, and the in-app browser could not reach the local development server. The responsive CSS, live images, keyboard focus, animation, and full feature interactions still need manual browser review. See the Studio checklist in README.

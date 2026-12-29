@@ -64,3 +64,22 @@ See [AUDIT.md](AUDIT.md) for findings, limitations, and the manual release check
 All files can be served directly by GitHub Pages. No build output is required. Keep the HTML and `src/` paths together. Test the review branch locally and export real profile backups **before** merging. When maintainers have approved the changes, merge the review branch and let the existing Pages configuration publish the repository root as usual. The Python helper and Node development server are optional local tools, not deployed backend services.
 
 Original toolkit and Noter concept credit are retained from the existing project.
+
+## Studio gallery redesign
+
+The collection is now the main visual workspace: compact navigation, a dark ink-and-lavender theme, image-led angular cards, full character names, local collection statistics, series and visual-group filters, and a gallery/list switch. The view preference is stored in each existing profile; new profiles start at 180px tiles while existing profile sizes are respected.
+
+Click a character image or **Details** to open a full-size character editor. It shows imported information, the current image and verified cached thumbnails, and allows note, color, personal rank, visual group and inclusion edits. Save commits the draft to the same profile and existing undo history; Discard does not persist it. No character biography or artwork is invented. The original Image action still opens the full Mudae image picker.
+
+Search (Ctrl+K / Cmd+K) and filter only the displayed collection. Command order is not altered; drag reordering is disabled while filtered. Explicit earlier/later actions still work against the full collection. Select visible toggles only the displayed characters; hidden selections are reported. The command workspace is a separate sticky panel on desktop, and stacks below the library on smaller screens.
+
+### Studio browser review checklist
+
+- Import a copied Mudae list with multiple series, long names, valid and broken image URLs; confirm card titles wrap and art failure does not hide character data.
+- Use series, group and accent-insensitive search, combine filters, toggle gallery/list, select visible, and verify generating commands still uses the full collection.
+- Open a character detail, try previous/next, select an already verified thumbnail, edit a note and color, test invalid inputs, discard, save, undo and redo. Verify the image number in the generated command.
+- Test keyboard-only navigation and Esc, Tab, Ctrl+K; check focus visibility and reduced-motion preference. Check that unfinished modal edits cannot be dismissed without saving or discarding.
+- Test desktop (1440px), tablet (768px), phone (390px) and browser zoom at 200%. Confirm navigation, tool panels, backups and feature workflows remain reachable.
+- Check real Mudae/CDN access, CORS, GIFs, and snapshots separately with user-supplied images.
+
+The Studio controller tests exercise selection, filtering, preference persistence, and draft/undo behavior in a minimal DOM harness (not a full visual browser test). Local browser visual verification was unavailable; complete the browser checklist before merging.
